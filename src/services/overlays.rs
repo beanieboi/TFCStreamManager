@@ -1,5 +1,6 @@
 //! Overlay templates (ADR 0010). They all come from one folder, the overlay
-//! folder; none ship with the app, so none go stale. The folder is read on
+//! folder; the app has none built in. The pacman package brings the club's as
+//! files ([`PACKAGED_DIR`]). The folder is read on
 //! every request, and [`OverlayLibrary::fingerprint`] lets open pages reload
 //! when a file changes.
 //!
@@ -12,6 +13,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 
 const EXTENSION: &str = "html";
+
+/// The club's templates, owned by the pacman package (packaging/PKGBUILD).
+pub const PACKAGED_DIR: &str = "/usr/share/tfc-stream-manager/overlays";
 
 /// Binds a template's `{{placeholders}}` to `/api/overlay` (ADR 0011).
 const SCRIPT: &str = include_str!("../../assets/overlay.js");
@@ -171,6 +175,19 @@ impl OverlayLibrary {
         files.sort();
         files.hash(&mut hasher);
         hasher.finish()
+    }
+
+    /// What the overlay pages are made of, as a hash of the templates and the
+    /// script. The same after a restart, unless something changed.
+    pub fn version(&self) -> String {
+        use sha2::{Digest, Sha256};
+        let mut hasher = Sha256::new();
+        hasher.update(self.script().as_bytes());
+        for (id, html) in self.read_files() {
+            hasher.update(format!("\0{id}\0{html}"));
+        }
+        let hash = hasher.finalize();
+        hash[..8].iter().map(|b| format!("{b:02x}")).collect()
     }
 
     /// The templates in the folder, by file name.

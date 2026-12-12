@@ -9,7 +9,7 @@ use axum::{
     response::{Html, IntoResponse, Response, sse::Sse},
     routing::{get, post},
 };
-use futures_util::{Stream, stream};
+use futures_util::{Stream, StreamExt, stream};
 use std::sync::Arc;
 use tokio::runtime::Runtime;
 use tokio::sync::RwLock;
@@ -254,11 +254,14 @@ fn no_cache(response: impl IntoResponse) -> Response {
 
 /// `overlay` with the view on connect and on every change (`null`: nothing
 /// on air), `reload` with the template id when `/` serves another template,
-/// `templates` when a template file was edited (every page reloads).
+/// `templates` when a template file was edited (every page reloads). First
+/// comes `version`: a page that reconnects to an updated app reloads when it
+/// is not the one it was loaded with.
 async fn overlay_events(
     State(state): State<Arc<AppState>>,
 ) -> Sse<impl Stream<Item = sse::Events>> {
     let overlay = &state.overlay;
+    let version = sse::once("version", state.overlays.version());
     let views = sse::watch_events(overlay.subscribe(), "overlay", true, |v| {
         serde_json::to_string(v).ok()
     });
@@ -272,7 +275,7 @@ async fn overlay_events(
     let edits = sse::watch_events(overlay.subscribe_templates(), "templates", false, |f| {
         Some(f.to_string())
     });
-    let events = stream::select(stream::select(views, reloads), edits);
+    let events = version.chain(stream::select(stream::select(views, reloads), edits));
     sse::respond(events, state.shutdown.clone())
 }
 
@@ -465,6 +468,7 @@ mod tests {
 
         // Each change only after the event before it, so the order is fixed.
         let mut events = SseReader::new(response.into_body());
+        assert_eq!(events.next().await.unwrap().0, "version");
         assert_eq!(
             events.next().await.unwrap(),
             ("overlay".into(), "null".into())

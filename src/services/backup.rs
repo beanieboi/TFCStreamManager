@@ -19,6 +19,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::Settings;
+use super::overlays::PACKAGED_DIR;
 
 const MAGIC: &str = "TFC StreamManager Backup 1";
 const MANIFEST: &str = "MANIFEST.txt";
@@ -136,6 +137,12 @@ pub fn create(loc: &Locations, dest: &Path, label: &str) -> Result<Report> {
     })
 }
 
+/// Not the package's folder: pacman installs it, and a restore could not
+/// write there.
+fn backs_up_overlays(dir: &Path) -> bool {
+    !dir.starts_with(PACKAGED_DIR)
+}
+
 /// Archive name → file on disk.
 fn collect(loc: &Locations, skipped: &mut Vec<String>) -> BTreeMap<String, PathBuf> {
     let mut entries = BTreeMap::new();
@@ -148,8 +155,10 @@ fn collect(loc: &Locations, skipped: &mut Vec<String>) -> BTreeMap<String, PathB
     for (rel, path) in walk(&loc.config_dir.join(MATCH_LOG)) {
         entries.insert(format!("tfc/{MATCH_LOG}/{rel}"), path);
     }
-    for (rel, path) in walk(&loc.overlay_dir) {
-        entries.insert(format!("overlays/{rel}"), path);
+    if backs_up_overlays(&loc.overlay_dir) {
+        for (rel, path) in walk(&loc.overlay_dir) {
+            entries.insert(format!("overlays/{rel}"), path);
+        }
     }
     if let Some(obs) = &loc.obs_dir {
         collect_obs(obs, &mut entries, skipped);
@@ -634,6 +643,14 @@ mod tests {
         );
         assert!(!names.iter().any(|n| n.ends_with(".bak")));
         assert_eq!(report.files + 1, names.len());
+    }
+
+    #[test]
+    fn overlays_of_the_package_are_not_backed_up() {
+        assert!(!backs_up_overlays(Path::new(PACKAGED_DIR)));
+        assert!(backs_up_overlays(Path::new(
+            "/home/tfc/Dokumente/TFC StreamManager/Overlays"
+        )));
     }
 
     #[test]

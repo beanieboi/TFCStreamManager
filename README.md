@@ -35,7 +35,7 @@ then install:
 sudo pacman -Sy tfc-stream-manager
 ```
 
-The package brings the app's menu entry and icon. Updates come with the system: `sudo pacman -Syu`. A running app keeps its version until it is started again, so update after a match day, not during one. To go back to an earlier version, from pacman's cache or a release:
+The package brings the app's menu entry and icon, and the club's overlays (see [Overlay Templates](#overlay-templates)). Updates come with the system: `sudo pacman -Syu`. A running app keeps its version until it is started again, so update after a match day, not during one. To go back to an earlier version, from pacman's cache or a release:
 
 ```sh
 sudo pacman -U /var/cache/pacman/pkg/tfc-stream-manager-1.2.0-1-x86_64.pkg.tar.zst
@@ -148,11 +148,11 @@ Settings are stored in `~/.config/TFCStreamManager/`:
 
 ### Overlay Templates
 
-All templates come from one folder, the overlay folder: `~/Dokumente/TFC StreamManager/Overlays` (the documents folder of the desktop, `~/Documents` in English) unless another one is chosen in the settings ("Overlay-Ordner", "Wählen…"). No templates ship with the app; they are maintained separately, so none go stale inside it. An empty folder means no overlay.
+All templates come from one folder, the overlay folder: `~/Dokumente/TFC StreamManager/Overlays` (the documents folder of the desktop, `~/Documents` in English) unless another one is chosen in the settings ("Overlay-Ordner", "Wählen…"). The app has no templates built in. An empty folder means no overlay.
 
-The club's templates are kept in [`overlays/`](overlays) in this repository (Turnier Einzel, Turnier Doppel, MTFV Race 42, MTFV Sätze). Copy them into the overlay folder, or choose `overlays/` itself as the overlay folder to work on them.
+The club's templates are kept in [`overlays/`](overlays) in this repository (Turnier Einzel, Turnier Doppel, MTFV Race 42, MTFV Sätze). The pacman package installs them to `/usr/share/tfc-stream-manager/overlays`: choose that folder once in the settings, and every `pacman -Syu` updates them. Do not edit them there, the next update overwrites it; for your own templates use a folder of your own. To work on the club's, choose `overlays/` in the checkout.
 
-Every request reads the folder again, so an edited, added or removed file is used right away. The server also checks the folder every second and tells open overlay pages (OBS included) to reload when a file changed. A template describes itself in its `<head>`:
+Every request reads the folder again, so an edited, added or removed file is used right away. The server also checks the folder every second and tells open overlay pages (OBS included) to reload when a file changed. Pages also reload when they reconnect to an app with other templates or another `overlay.js`, e.g. after an update. A template describes itself in its `<head>`:
 
 ```html
 <meta name="tfc:name" content="Team">
@@ -200,7 +200,7 @@ Settings → "Sicherung erstellen" writes `TFC-Backup-<date>-<time>.tar.gz` to t
 | Folder in the archive | What |
 |---|---|
 | `tfc/` | `settings.json`, `translations.toml`, `table_match.json`, `match_log/` |
-| `overlays/` | the overlay folder |
+| `overlays/` | the overlay folder, unless it is the package's |
 | `obs/` | OBS's `global.ini`/`user.ini`, every scene collection (`basic/scenes/*.json`) and profile (`basic/profiles/`), without the stream key (`service.json`) and the WebSocket password |
 | `media/` | local files OBS sources use (images, videos, slideshows), by their absolute path; above 500 MB they are only listed |
 | `MANIFEST.txt` | version, date, home folder, what was skipped |

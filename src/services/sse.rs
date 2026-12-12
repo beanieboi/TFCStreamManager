@@ -8,6 +8,11 @@ use tokio::sync::watch;
 
 pub type Events = Result<Event, Infallible>;
 
+/// A single `name` event.
+pub fn once(name: &'static str, data: String) -> impl Stream<Item = Events> + Send + 'static {
+    stream::iter([Ok(Event::default().event(name).data(data))])
+}
+
 /// One `name` event per change of `rx`, with `data` of the value; also one
 /// with the current value on connect when `on_connect`. The stream ends
 /// when the channel closes or `data` gives nothing.

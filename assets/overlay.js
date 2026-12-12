@@ -104,6 +104,12 @@
   source.addEventListener("reload", () => {
     if (follow) location.reload();
   });
+  // The app was updated (or the files changed) while this page was cut off.
+  let version = null;
+  source.addEventListener("version", (e) => {
+    if (version !== null && version !== e.data) location.reload();
+    version = e.data;
+  });
   // A template file or this script was edited on the server.
   source.addEventListener("templates", () => location.reload());
 })();
