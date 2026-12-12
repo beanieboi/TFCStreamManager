@@ -23,7 +23,8 @@ cargo build --release
 `flake.nix` has a shell with Rust, `just`, pkg-config, GTK4 and dbus; nothing else to install:
 
 ```bash
-nix develop -c just test    # or: nix develop, then just lint / just test / just run
+just build    # also just test / lint / run: without GTK4 on the system, they enter the shell themselves
+nix develop   # the shell itself
 ```
 
 On macOS the tests and clippy run; the app itself is for Linux.

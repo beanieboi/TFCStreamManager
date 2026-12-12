@@ -1,29 +1,32 @@
+# GTK4 from the system, else from the Nix dev shell (flake.nix).
+cargo := if `pkg-config --exists gtk4 2>/dev/null && echo yes || echo no` == "yes" { "cargo" } else { "nix develop -c cargo" }
+
 default: run
 
 # Run the app (debug build)
 run *args:
-    cargo run -- {{args}}
+    {{cargo}} run -- {{args}}
 
 # Run the app (release build)
 run-release *args:
-    cargo run --release -- {{args}}
+    {{cargo}} run --release -- {{args}}
 
 # Run with debug logging
 debug *args:
-    RUST_LOG=tfc_stream_manager=debug cargo run -- {{args}}
+    RUST_LOG=tfc_stream_manager=debug {{cargo}} run -- {{args}}
 
 build:
-    cargo build --release
+    {{cargo}} build --release
 
 test:
-    cargo test
+    {{cargo}} test
 
 fmt:
-    cargo fmt --all
+    {{cargo}} fmt --all
 
 lint:
-    cargo fmt --all -- --check
-    cargo clippy --all-targets -- -D warnings
+    {{cargo}} fmt --all -- --check
+    {{cargo}} clippy --all-targets -- -D warnings
 
 # Run the same checks as CI
 ci: lint test
