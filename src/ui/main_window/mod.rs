@@ -18,13 +18,15 @@ use tokio::sync::RwLock;
 
 use super::DebugLog;
 use crate::models::{Table, Tournament};
+use crate::services::backup;
 use crate::services::{
-    KickertoolApiService, MatchServices, OverlayFeed, OverlayLibrary, ServiceDiscovery, Settings,
-    SettingsService, TableMonitor, TemplateFormat, WebServer,
+    KickertoolApiService, MatchServices, Obs, OverlayFeed, OverlayLibrary, ServiceDiscovery,
+    Settings, SettingsService, TableMonitor, TemplateFormat, WebServer,
 };
 
 pub(super) struct HeaderControls {
     status_label: gtk4::Label,
+    obs_label: gtk4::Label,
     overlay_button: gtk4::Button,
     retry_button: gtk4::Button,
     settings_button: gtk4::Button,
@@ -308,6 +310,7 @@ impl MainWindow {
         );
         Self::follow_match_on_the_table(Rc::clone(&context));
         Self::follow_trackers(tracker_panel, Rc::clone(&context));
+        Self::follow_obs(header.obs_label, Obs::start(backup::find_obs_dir));
         Self::follow_overlay(&context);
         Self::restore_competition(&competition_buttons, &context);
 

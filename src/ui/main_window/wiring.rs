@@ -12,11 +12,26 @@ use super::{KickertoolControls, MainWindow, ServerContext};
 use crate::competition::Competition;
 use crate::models::{Table, Tournament};
 use crate::services::{
-    ApiError, KickertoolApiService, MatchStore, TableMonitor, is_kickertool_tournament,
+    ApiError, KickertoolApiService, MatchStore, Obs, TableMonitor, is_kickertool_tournament,
 };
 use crate::ui::{DebugLog, SettingsDialog};
 
 impl MainWindow {
+    /// Shows whether OBS is connected, and what it has on air.
+    pub(super) fn follow_obs(label: gtk4::Label, obs: Obs) {
+        let mut status = obs.subscribe();
+        glib::spawn_future_local(async move {
+            // The connection lasts as long as `obs`.
+            let _obs = obs;
+            loop {
+                label.set_text(&status.borrow_and_update().label());
+                if status.changed().await.is_err() {
+                    break;
+                }
+            }
+        });
+    }
+
     pub(super) fn run_async_into_ui<T, Fut, OnResult>(
         runtime: &Arc<Runtime>,
         future: Fut,

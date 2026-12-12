@@ -12,6 +12,7 @@ A Linux desktop application for managing streaming overlays for table football (
   - **Frei** - everything entered by hand
 - **Live scores** from the app or the tablet, for every competition: goals, undo, corrections, players
 
+- **OBS** - Connects to OBS on the same computer over its WebSocket server and shows the scene on air, stream and recording. Nothing to set up in the app: port and password come from OBS's own config. In OBS, enable it once under "Werkzeuge" → "WebSocket-Servereinstellungen"
 - **Web Server** - Serves customizable HTML overlays (default port 8080)
 - **mDNS/Bonjour Discovery** - Automatically advertises the service on your local network as "TFCStreamServer"
 - **Secure API Key Storage** - Uses the system keyring (Secret Service)

@@ -5,6 +5,7 @@ pub mod logging;
 mod match_api;
 mod match_log;
 pub(crate) mod match_store;
+mod obs;
 mod overlay_feed;
 pub(crate) mod overlays;
 mod service_discovery;
@@ -19,6 +20,7 @@ pub use api::{ApiError, KickertoolApiService};
 pub use match_api::MatchServices;
 pub use match_log::MatchLog;
 pub use match_store::MatchStore;
+pub use obs::Obs;
 pub use overlay_feed::{OverlayFeed, overlay_key};
 pub use overlays::{
     OverlayLibrary, Template as OverlayTemplate, TemplateFormat, select as select_overlay,

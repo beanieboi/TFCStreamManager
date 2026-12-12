@@ -22,6 +22,9 @@ impl MainWindow {
         status_label.set_xalign(1.0);
         status_label.set_ellipsize(gtk4::pango::EllipsizeMode::End);
 
+        let obs_label = Label::new(None);
+        obs_label.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+
         let overlay_button = Button::with_label("Overlay anzeigen");
         overlay_button.set_sensitive(false);
 
@@ -33,6 +36,7 @@ impl MainWindow {
 
         header_box.append(competition_box);
         header_box.append(&status_label);
+        header_box.append(&obs_label);
         header_box.append(&retry_button);
         header_box.append(&overlay_button);
         header_box.append(&settings_button);
@@ -42,6 +46,7 @@ impl MainWindow {
             header_box,
             HeaderControls {
                 status_label,
+                obs_label,
                 overlay_button,
                 retry_button,
                 settings_button,
