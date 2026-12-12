@@ -88,6 +88,7 @@ impl MainWindow {
                     s.refresh_interval = chosen.refresh_interval;
                     s.overlay_dir = chosen.overlay_dir;
                     s.backup_dir = chosen.backup_dir;
+                    s.remote_network = chosen.remote_network;
                 });
                 // Possibly another overlay folder; open pages reload with
                 // its files.

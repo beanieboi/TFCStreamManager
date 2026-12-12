@@ -153,6 +153,10 @@ fn app(
             "/api",
             super::match_api::router(match_services.clone(), shutdown)
                 .merge(overlay_api)
+                .merge(super::actions::router(
+                    state.overlay.clone(),
+                    Arc::clone(&state.settings),
+                ))
                 .merge(super::debug::api(super::debug::DebugState {
                     overlay: state.overlay.clone(),
                     trackers: match_services.trackers,
@@ -454,6 +458,24 @@ mod tests {
             with_overlay_script("x", true),
             "x\n<script src=\"/overlay.js\" data-follow></script>"
         );
+    }
+
+    #[tokio::test]
+    async fn actions_know_the_client_of_a_real_connection() {
+        let overlay = overlay_manager();
+        let app = test_app(overlay.clone(), Settings::default());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!(
+            "http://{}/api/actions/swap-sides",
+            listener.local_addr().unwrap()
+        );
+        tokio::spawn(async move {
+            let app = app.into_make_service_with_connect_info::<std::net::SocketAddr>();
+            axum::serve(listener, app).await
+        });
+        let response = reqwest::Client::new().post(url).send().await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert!(overlay.sides_swapped());
     }
 
     #[tokio::test]

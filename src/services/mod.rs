@@ -1,3 +1,4 @@
+mod actions;
 mod api;
 pub mod backup;
 mod debug;
@@ -16,6 +17,7 @@ pub(crate) mod trackers;
 mod web_server;
 
 pub use crate::competition::CompetitionKind;
+pub use actions::Network;
 pub use api::{ApiError, KickertoolApiService};
 pub use match_api::MatchServices;
 pub use match_log::MatchLog;

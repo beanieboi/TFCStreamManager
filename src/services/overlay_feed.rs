@@ -114,6 +114,21 @@ impl OverlayFeed {
         });
     }
 
+    /// Exchanges the sides; returns whether they are swapped now.
+    pub fn toggle_sides(&self) -> bool {
+        let mut swapped = false;
+        self.inner.swapped.send_modify(|current| {
+            *current = !*current;
+            swapped = *current;
+        });
+        swapped
+    }
+
+    /// For the window's button: the sides can be swapped remotely too.
+    pub fn subscribe_sides_swapped(&self) -> watch::Receiver<bool> {
+        self.inner.swapped.subscribe()
+    }
+
     /// The competition of the match on the table, if there is one.
     #[cfg(test)]
     pub fn competition(&self) -> Option<crate::competition::CompetitionKind> {

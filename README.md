@@ -106,6 +106,20 @@ Every match put on the table and every change of its score is also appended to `
 
 Every change carries the `revision` the client last saw. A stale one is answered with `409` and the current `scoreboard`. Invalid commands are `422`, and no match on the table is `404`.
 
+### Actions (Stream Deck, remote control)
+
+One URL per button, without a body or a revision:
+
+| Method | Path | |
+|--------|------|-|
+| `POST` | `/api/actions/swap-sides` | "Seitenwechsel", like the button in the app, which follows. Answers `{"sides_swapped": true}` |
+
+```sh
+curl -X POST http://tfc-stream-server.local:8080/api/actions/swap-sides
+```
+
+Only the computer the app runs on and the network in the settings ("Fernsteuerung", default `192.168.4.0/24`) may use them; others get `403`. This does not apply to the rest of the API.
+
 ## Logs
 
 The app logs to `logs/tfc_stream_manager.log` in its data directory (`~/.local/state/TFCStreamManager/` on Linux, `~/Library/Application Support/com.benfritsch.TFCStreamManager/` on macOS) and to the terminal. "Debug" in the toolbar shows the end of the file and follows it, like `tail -f`. Above 5 MB the file is moved to `.log.1` at the next start.
@@ -144,6 +158,7 @@ Settings are stored in `~/.config/TFCStreamManager/`:
 | `race_segment` | `6` | Goals per race segment; the segments follow (42 in sixes: 7). `0`: none |
 | `race_games` | `DDEDEDD` | Frei races: the game of each segment, `D` (Doppel) or `E` (Einzel); missing segments are Doppel |
 | `mtfv_league` | `null` | The MTFV league last chosen |
+| `remote_network` | `192.168.4.0/24` | The network that may use the [actions](#actions-stream-deck-remote-control), besides this computer; empty: no other. An invalid entry in the settings keeps the old one |
 | `overlay_dir` | `null` | The overlay folder; `null` is `TFC StreamManager/Overlays` in the documents folder |
 
 ### Overlay Templates

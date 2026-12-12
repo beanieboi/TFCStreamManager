@@ -10,12 +10,13 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use crate::services::backup::{self, Locations};
-use crate::services::{Settings, SettingsService};
+use crate::services::{Network, Settings, SettingsService};
 
 pub struct SettingsDialog {
     dialog: Dialog,
     api_key_entry: Entry,
     port_entry: Entry,
+    network_entry: Entry,
     refresh_spin: SpinButton,
     /// The overlay folder as chosen in the dialog.
     overlay_dir: Rc<RefCell<PathBuf>>,
@@ -26,12 +27,15 @@ pub struct SettingsDialog {
     default_backup_dir: PathBuf,
     /// The port as it was, kept when the one entered is invalid.
     port: u16,
+    /// Likewise.
+    remote_network: String,
 }
 
 /// What the dialog sets.
 pub struct DialogResult {
     pub api_key: String,
     pub port: u16,
+    pub remote_network: String,
     pub refresh_interval: u32,
     /// `None` is the default folder.
     pub overlay_dir: Option<PathBuf>,
@@ -93,6 +97,23 @@ impl SettingsDialog {
         port_box.append(&port_label);
         port_box.append(&port_entry);
         content.append(&port_box);
+
+        // Who may use the actions, e.g. a Stream Deck
+        let network_box = GtkBox::new(Orientation::Horizontal, 8);
+        let network_label = Label::new(Some("Fernsteuerung:"));
+        network_label.set_width_chars(15);
+        network_label.set_xalign(0.0);
+        let network_entry = Entry::builder()
+            .text(&settings.remote_network)
+            .width_chars(18)
+            .placeholder_text("nur dieser Computer")
+            .tooltip_text(
+                "Netz, aus dem die App ferngesteuert werden darf, z. B. 192.168.4.0/24. Leer: nur von diesem Computer.",
+            )
+            .build();
+        network_box.append(&network_label);
+        network_box.append(&network_entry);
+        content.append(&network_box);
 
         // Refresh Interval
         let refresh_box = GtkBox::new(Orientation::Horizontal, 8);
@@ -156,12 +177,14 @@ impl SettingsDialog {
             dialog,
             api_key_entry,
             port_entry,
+            network_entry,
             refresh_spin,
             overlay_dir,
             default_overlay_dir: settings_service.default_overlay_dir(),
             backup_dir,
             default_backup_dir: settings_service.default_backup_dir(),
             port: settings.port,
+            remote_network: settings.remote_network,
         }
     }
 
@@ -259,6 +282,8 @@ impl SettingsDialog {
         let backup_dir = Rc::clone(&self.backup_dir);
         let default_backup_dir = self.default_backup_dir.clone();
         let current_port = self.port;
+        let network_entry = self.network_entry.clone();
+        let current_network = self.remote_network.clone();
 
         self.dialog.connect_response(move |dialog, response| {
             let result = if response == ResponseType::Accept {
@@ -270,10 +295,18 @@ impl SettingsDialog {
                     .ok()
                     .filter(|p| *p >= 1024)
                     .unwrap_or(current_port);
+                // So does an invalid network; empty is valid.
+                let network = network_entry.text().trim().to_owned();
+                let remote_network = if network.is_empty() || network.parse::<Network>().is_ok() {
+                    network
+                } else {
+                    current_network.clone()
+                };
                 let dir = overlay_dir.borrow().clone();
                 Some(DialogResult {
                     api_key: api_key_entry.text().to_string(),
                     port,
+                    remote_network,
                     refresh_interval: refresh_spin.value() as u32,
                     overlay_dir: (dir != default_overlay_dir).then_some(dir),
                     backup_dir: Some(backup_dir.borrow().clone())

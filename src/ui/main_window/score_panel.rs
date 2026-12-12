@@ -100,9 +100,16 @@ impl MainWindow {
         );
 
         let ctx = Rc::clone(&context);
-        panel
-            .swap_sides_button
-            .set_active(ctx.overlay.sides_swapped());
+        let button = panel.swap_sides_button.clone();
+        let mut swapped = ctx.overlay.subscribe_sides_swapped();
+        button.set_active(*swapped.borrow_and_update());
+        // Swapped by a remote control: the button follows.
+        glib::spawn_future_local(async move {
+            while swapped.changed().await.is_ok() {
+                let now = *swapped.borrow_and_update();
+                button.set_active(now);
+            }
+        });
         panel.swap_sides_button.connect_toggled(move |button| {
             ctx.overlay.set_sides_swapped(button.is_active());
             tracing::info!(

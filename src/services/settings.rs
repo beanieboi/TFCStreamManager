@@ -73,6 +73,15 @@ pub struct Settings {
     /// there counts home, the other one away.
     #[serde(default = "default_tracker_home_end")]
     pub tracker_home_end: String,
+    /// The network (`192.168.4.0/24`) that may use `/api/actions`, besides
+    /// this computer. Empty: no other.
+    #[serde(default = "default_remote_network")]
+    pub remote_network: String,
+}
+
+/// The club's management network.
+fn default_remote_network() -> String {
+    "192.168.4.0/24".to_owned()
 }
 
 fn default_tracker_home_end() -> String {
@@ -138,6 +147,7 @@ impl Default for Settings {
             race_segment: DEFAULT_RACE_SEGMENT,
             race_games: default_race_games(),
             tracker_home_end: default_tracker_home_end(),
+            remote_network: default_remote_network(),
         }
     }
 }
@@ -418,6 +428,7 @@ mod tests {
             race_segment: 5,
             race_games: "DE".into(),
             tracker_home_end: "B".into(),
+            remote_network: "10.0.0.0/8".into(),
         };
         let json = serde_json::to_string(&s).unwrap();
         assert_eq!(serde_json::from_str::<Settings>(&json).unwrap(), s);
