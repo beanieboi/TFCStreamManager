@@ -18,7 +18,7 @@ glib = "0.22.7"
 gtk4 = "0.11.3"
 if-addrs = "0.16"
 keyring = { version = "3.6.3", features = ["sync-secret-service"] }
-mdns-sd = "0.22.0"
+mdns-sd = "0.23.0"
 reqwest = { version = "0.13.4", features = ["json", "query"] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
