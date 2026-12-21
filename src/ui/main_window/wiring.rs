@@ -12,9 +12,11 @@ use super::{KickertoolControls, MainWindow, ServerContext};
 use crate::competition::Competition;
 use crate::models::{Table, Tournament};
 use crate::services::{
-    ApiError, KickertoolApiService, MatchStore, Obs, TableMonitor, is_kickertool_tournament,
+    ApiError, KickertoolApiService, MatchStore, Obs, Settings, TableMonitor,
+    is_kickertool_tournament,
 };
 use crate::ui::{DebugLog, SettingsDialog};
+use tokio::sync::RwLock;
 
 impl MainWindow {
     /// Shows whether OBS is connected, and what it has on air.
@@ -89,6 +91,7 @@ impl MainWindow {
                     s.overlay_dir = chosen.overlay_dir;
                     s.backup_dir = chosen.backup_dir;
                     s.remote_network = chosen.remote_network;
+                    s.default_table = chosen.default_table;
                 });
                 // Possibly another overlay folder; open pages reload with
                 // its files.
@@ -219,6 +222,7 @@ impl MainWindow {
         tournament_tables: Rc<RefCell<HashMap<String, Vec<Table>>>>,
         selected_tournament: Rc<RefCell<Option<Tournament>>>,
         store: MatchStore,
+        settings: Arc<RwLock<Settings>>,
         runtime: Arc<Runtime>,
     ) {
         let tournament_tables_clone = Rc::clone(&tournament_tables);
@@ -249,6 +253,13 @@ impl MainWindow {
                     if let Some(tournament_tables) = tables.get(&id_str) {
                         for table in tournament_tables {
                             table_combo_clone.append(Some(&table.id), &table.to_string());
+                        }
+                        // The default table, if this tournament has it,
+                        // starts monitoring like a click on it.
+                        let wanted = runtime.block_on(settings.read()).default_table.clone();
+                        if let Some(table) = Table::find_default(tournament_tables, &wanted) {
+                            tracing::info!("Default table {table} chosen");
+                            table_combo_clone.set_active_id(Some(&table.id));
                         }
                     }
                 }

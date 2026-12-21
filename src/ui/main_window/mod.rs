@@ -293,6 +293,7 @@ impl MainWindow {
             Rc::clone(&tournament_tables),
             Rc::clone(&selected_tournament),
             context.match_services.store.clone(),
+            Arc::clone(&settings),
             Arc::clone(&runtime),
         );
         Self::connect_table_selection(

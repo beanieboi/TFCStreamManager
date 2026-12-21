@@ -77,6 +77,10 @@ pub struct Settings {
     /// this computer. Empty: no other.
     #[serde(default = "default_remote_network")]
     pub remote_network: String,
+    /// The Kickertool table chosen on its own when a tournament is selected
+    /// and has it: its number or name. Empty: none.
+    #[serde(default)]
+    pub default_table: String,
 }
 
 /// The club's management network.
@@ -148,6 +152,7 @@ impl Default for Settings {
             race_games: default_race_games(),
             tracker_home_end: default_tracker_home_end(),
             remote_network: default_remote_network(),
+            default_table: String::new(),
         }
     }
 }
@@ -429,6 +434,7 @@ mod tests {
             race_games: "DE".into(),
             tracker_home_end: "B".into(),
             remote_network: "10.0.0.0/8".into(),
+            default_table: "Tisch 1".into(),
         };
         let json = serde_json::to_string(&s).unwrap();
         assert_eq!(serde_json::from_str::<Settings>(&json).unwrap(), s);

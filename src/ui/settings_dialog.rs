@@ -18,6 +18,7 @@ pub struct SettingsDialog {
     port_entry: Entry,
     network_entry: Entry,
     refresh_spin: SpinButton,
+    default_table_entry: Entry,
     /// The overlay folder as chosen in the dialog.
     overlay_dir: Rc<RefCell<PathBuf>>,
     default_overlay_dir: PathBuf,
@@ -37,6 +38,7 @@ pub struct DialogResult {
     pub port: u16,
     pub remote_network: String,
     pub refresh_interval: u32,
+    pub default_table: String,
     /// `None` is the default folder.
     pub overlay_dir: Option<PathBuf>,
     /// `None` is the default folder.
@@ -128,6 +130,23 @@ impl SettingsDialog {
         refresh_box.append(&refresh_suffix);
         content.append(&refresh_box);
 
+        // Saves choosing the table after the tournament
+        let default_table_box = GtkBox::new(Orientation::Horizontal, 8);
+        let default_table_label = Label::new(Some("Standard-Tisch:"));
+        default_table_label.set_width_chars(15);
+        default_table_label.set_xalign(0.0);
+        let default_table_entry = Entry::builder()
+            .text(&settings.default_table)
+            .width_chars(18)
+            .placeholder_text("keiner")
+            .tooltip_text(
+                "Nummer oder Name des Kickertool-Tischs, z. B. 1. Wird beim Wählen eines Turniers ausgewählt, wenn das Turnier ihn hat.",
+            )
+            .build();
+        default_table_box.append(&default_table_label);
+        default_table_box.append(&default_table_entry);
+        content.append(&default_table_box);
+
         // All overlay templates come from this folder; the match on the
         // table decides which one is on air.
         let overlay_dir = Rc::new(RefCell::new(settings_service.overlay_dir(&settings)));
@@ -179,6 +198,7 @@ impl SettingsDialog {
             port_entry,
             network_entry,
             refresh_spin,
+            default_table_entry,
             overlay_dir,
             default_overlay_dir: settings_service.default_overlay_dir(),
             backup_dir,
@@ -277,6 +297,7 @@ impl SettingsDialog {
         let api_key_entry = self.api_key_entry.clone();
         let port_entry = self.port_entry.clone();
         let refresh_spin = self.refresh_spin.clone();
+        let default_table_entry = self.default_table_entry.clone();
         let overlay_dir = Rc::clone(&self.overlay_dir);
         let default_overlay_dir = self.default_overlay_dir.clone();
         let backup_dir = Rc::clone(&self.backup_dir);
@@ -308,6 +329,7 @@ impl SettingsDialog {
                     port,
                     remote_network,
                     refresh_interval: refresh_spin.value() as u32,
+                    default_table: default_table_entry.text().trim().to_owned(),
                     overlay_dir: (dir != default_overlay_dir).then_some(dir),
                     backup_dir: Some(backup_dir.borrow().clone())
                         .filter(|d| *d != default_backup_dir),
