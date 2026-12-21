@@ -5,7 +5,7 @@ pkgver=$(sed -n 's/^version = "\(.*\)"$/\1/p' ../Cargo.toml | head -n1)
 pkgrel=1
 pkgdesc='Streaming overlays and live scores for table football (TFC Leipzig)'
 arch=(x86_64)
-url='https://github.com/beanieboi/TFCStreamManager-Server'
+url='https://github.com/beanieboi/TFCStreamManager'
 license=(MIT)
 depends=(gtk4 glib2 cairo pango graphene gdk-pixbuf2 dbus gcc-libs glibc)
 makedepends=(cargo pkgconf)

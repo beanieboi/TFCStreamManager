@@ -26,7 +26,7 @@ Packages are built by CI for every release and served as a pacman repository fro
 ```ini
 [tfc]
 SigLevel = Optional TrustAll
-Server = https://github.com/beanieboi/TFCStreamManager-Server/releases/download/repo
+Server = https://github.com/beanieboi/TFCStreamManager/releases/download/repo
 ```
 
 then install:

@@ -9,8 +9,8 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/beanieboi/TFCStreamManager-Server.git
-cd TFCStreamManager-Server
+git clone https://github.com/beanieboi/TFCStreamManager.git
+cd TFCStreamManager
 
 # Build release version
 cargo build --release
