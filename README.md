@@ -2,7 +2,7 @@
 
 A Linux desktop application for managing streaming overlays for table football (foosball) tournaments. Integrates with the [Kickertool](https://tournament.io) tournament management system to provide real-time match data for streaming platforms like OBS.
 
-> **Looking for Windows?** Check out the [Windows version](https://github.com/beanieboi/TFCStreamManager-Windows) built with C#/WPF.
+> **Windows:** The [Windows version](https://github.com/beanieboi/TFCStreamManager-Windows) (C#/WPF) is unmaintained.
 
 ## Features
 
@@ -283,5 +283,5 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 ## Related Projects
 
-- [TFCStreamManager (Windows)](https://github.com/beanieboi/TFCStreamManager-Windows) - Windows version built with C#/WPF
+- [TFCStreamManager (Windows)](https://github.com/beanieboi/TFCStreamManager-Windows) - Windows version built with C#/WPF (unmaintained)
 - [Kickertool](https://tournament.io) - Tournament management platform
